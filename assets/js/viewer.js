@@ -11,6 +11,12 @@ const Viewer = {
   sim: false,
   onSlice: null,
   _dragY: null,
+  _dragX: null,
+  _panStart: null,
+  _stackIndex: null,
+  stackZoom: 1,
+  panX: 0,
+  panY: 0,
   _ready: false
 };
 
@@ -86,6 +92,7 @@ Viewer.init = async function (canvas, canvasB) {
   this.nvB.opts.dragMode = this.nvB.dragModes.none;
   this._bind(canvas, this.nv, true);
   this._bind(canvasB, this.nvB, false);
+  this._bindStage();
   const self = this;
   this.nv.onLocationChange = function () {
     if (self.compare && self.nvB && self.nvB.volumes && self.nvB.volumes.length) {
@@ -129,6 +136,11 @@ Viewer.applyTool = function () {
 };
 
 Viewer.sliceInfo = function () {
+  if (this.study && this.study.kind === "stack" && this.seq && this.seq.images) {
+    const n = this.seq.images.length;
+    const index = Math.max(0, Math.min(n - 1, this._stackIndex || 0));
+    return { frac: n <= 1 ? 0.5 : index / (n - 1), index: index, count: n, axis: 2 };
+  }
   if (!this.nv || !this.nv.volumes || !this.nv.volumes.length) return { frac: 0.5, index: 0, count: 1 };
   const ax = sliceAxis(this.nv);
   const n = dimCount(this.nv, ax);
@@ -138,6 +150,13 @@ Viewer.sliceInfo = function () {
 };
 
 Viewer.nudgeSlice = function (delta) {
+  if (this.study && this.study.kind === "stack") {
+    const n = this.seq.images.length;
+    this._stackIndex = Math.max(0, Math.min(n - 1, (this._stackIndex || 0) + delta));
+    this.paintStack();
+    if (this.onSlice) this.onSlice(this.sliceInfo());
+    return;
+  }
   if (!this.nv || !this.nv.volumes || !this.nv.volumes.length) return;
   const ax = sliceAxis(this.nv);
   const n = dimCount(this.nv, ax);
@@ -151,6 +170,13 @@ Viewer.nudgeSlice = function (delta) {
 };
 
 Viewer.setFrac = function (frac) {
+  if (this.study && this.study.kind === "stack") {
+    const n = this.seq.images.length;
+    this._stackIndex = n <= 1 ? 0 : Math.round(Math.max(0, Math.min(1, frac)) * (n - 1));
+    this.paintStack();
+    if (this.onSlice) this.onSlice(this.sliceInfo());
+    return;
+  }
   if (!this.nv || !this.nv.volumes || !this.nv.volumes.length) return;
   const ax = sliceAxis(this.nv);
   const pos = this.nv.scene.crosshairPos.slice();
@@ -168,6 +194,11 @@ Viewer.setWindow = function (min, max) {
 };
 
 Viewer.setZoom = function (z) {
+  if (this.study && this.study.kind === "stack") {
+    this.stackZoom = z;
+    this.layoutStack();
+    return;
+  }
   if (this.nv) this.nv.setScale(z);
   if (this.nvB && this.compare) this.nvB.setScale(z);
 };
@@ -182,6 +213,10 @@ Viewer.setPlane = async function (name) {
 
 Viewer.setOverlay = function (on) {
   this.overlay = on;
+  if (this.study && this.study.kind === "stack") {
+    this.layoutStack();
+    return;
+  }
   [this.nv, this.nvB].forEach(function (nv) {
     if (!nv || !nv.volumes || !nv.volumes[1]) return;
     nv.volumes[1].opacity = on ? 1 : 0;
@@ -222,6 +257,23 @@ Viewer.show = async function (study, seq, compareSeq) {
   this.seq = seq;
   this.compare = compareSeq || null;
   if (!this._ready) throw new Error("viewer");
+  if (study.kind === "stack") {
+    document.getElementById("cv").hidden = true;
+    document.getElementById("cvB").hidden = true;
+    if (this._stackIndex == null) this._stackIndex = Math.floor((seq.images.length - 1) / 2);
+    this._stackIndex = Math.max(0, Math.min(seq.images.length - 1, this._stackIndex));
+    this.paintStack();
+    this.applyTool();
+    if (this.onSlice) this.onSlice(this.sliceInfo());
+    window.dispatchEvent(new Event("resize"));
+    return;
+  }
+  document.getElementById("stackImg").hidden = true;
+  document.getElementById("stackImgB").hidden = true;
+  document.getElementById("markers").hidden = true;
+  document.getElementById("markersB").hidden = true;
+  document.getElementById("cv").hidden = false;
+  document.getElementById("cvB").hidden = false;
   await loadInto(this.nv, seq, this.overlay && !!seq.labelUrl, study.kind);
   const cellB = document.getElementById("cellB");
   const grid = document.getElementById("viewgrid");
@@ -236,4 +288,126 @@ Viewer.show = async function (study, seq, compareSeq) {
   this.applyTool();
   if (this.onSlice) this.onSlice(this.sliceInfo());
   window.dispatchEvent(new Event("resize"));
+};
+
+Viewer._bindStage = function () {
+  const stage = document.getElementById("stage");
+  const self = this;
+  stage.addEventListener("wheel", function (e) {
+    if (!self.study || self.study.kind !== "stack" || self.tool !== "slice") return;
+    e.preventDefault();
+    self.nudgeSlice(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+  stage.addEventListener("pointerdown", function (e) {
+    if (!self.study || self.study.kind !== "stack") return;
+    self._dragY = e.clientY;
+    self._dragX = e.clientX;
+    self._panStart = { x: self.panX, y: self.panY };
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!self.study || self.study.kind !== "stack" || self._dragY == null) return;
+    if (e.buttons === 0 && e.pointerType === "mouse") return;
+    if (self.tool === "pan" && self._panStart) {
+      self.panX = self._panStart.x + (e.clientX - self._dragX);
+      self.panY = self._panStart.y + (e.clientY - self._dragY);
+      self.layoutStack();
+      return;
+    }
+    if (self.tool !== "slice") return;
+    const dy = e.clientY - self._dragY;
+    if (Math.abs(dy) < 14) return;
+    self._dragY = e.clientY;
+    self.nudgeSlice(dy > 0 ? 1 : -1);
+  });
+  stage.addEventListener("pointerup", function () { self._dragY = null; self._panStart = null; });
+  stage.addEventListener("pointercancel", function () { self._dragY = null; self._panStart = null; });
+  window.addEventListener("resize", function () {
+    if (self.study && self.study.kind === "stack") self.layoutStack();
+  });
+};
+
+Viewer.paintStack = function () {
+  const seq = this.seq;
+  const idx = this._stackIndex || 0;
+  const img = document.getElementById("stackImg");
+  const imgB = document.getElementById("stackImgB");
+  const cellB = document.getElementById("cellB");
+  const grid = document.getElementById("viewgrid");
+  img.hidden = false;
+  img.alt = tx(seq.name);
+  const src = seq.images[idx];
+  if (img.getAttribute("src") !== src) img.src = src;
+  if (this.compare && this.compare.images) {
+    cellB.hidden = false;
+    grid.classList.add("compare");
+    imgB.hidden = false;
+    const bsrc = this.compare.images[Math.min(idx, this.compare.images.length - 1)];
+    imgB.alt = tx(this.compare.name);
+    if (imgB.getAttribute("src") !== bsrc) imgB.src = bsrc;
+  } else {
+    cellB.hidden = true;
+    grid.classList.remove("compare");
+    imgB.hidden = true;
+  }
+  const self = this;
+  function ready(node) {
+    if (node.complete && node.naturalWidth) self.layoutStack();
+    else node.onload = function () { self.layoutStack(); };
+  }
+  ready(img);
+  if (this.compare) ready(imgB);
+};
+
+Viewer.layoutStack = function () {
+  this.placeStack(document.getElementById("stackImg"), document.getElementById("markers"), true);
+  const imgB = document.getElementById("stackImgB");
+  if (this.compare && imgB && !imgB.hidden) this.placeStack(imgB, document.getElementById("markersB"), false);
+};
+
+Viewer.placeStack = function (img, markers, primary) {
+  if (!img || img.hidden || !img.naturalWidth) return;
+  const cell = img.parentElement;
+  const fit = Math.min(cell.clientWidth / img.naturalWidth, cell.clientHeight / img.naturalHeight) || 1;
+  const s = fit * (this.stackZoom || 1);
+  const w = img.naturalWidth * s;
+  const h = img.naturalHeight * s;
+  const left = (cell.clientWidth - w) / 2 + (primary ? this.panX : 0);
+  const top = (cell.clientHeight - h) / 2 + (primary ? this.panY : 0);
+  img.style.width = w + "px";
+  img.style.height = h + "px";
+  img.style.left = left + "px";
+  img.style.top = top + "px";
+  if (primary) this.drawMarkers(markers, left, top, w, h);
+  else if (markers) { markers.hidden = true; markers.innerHTML = ""; }
+};
+
+Viewer.drawMarkers = function (host, left, top, w, h) {
+  if (!host) return;
+  host.innerHTML = "";
+  const findings = (this.seq && this.seq.findings) || [];
+  const idx = this._stackIndex || 0;
+  const rows = this.overlay ? findings.filter(function (f) {
+    return !f.slices || f.slices.indexOf(idx) !== -1;
+  }) : [];
+  if (!rows.length) { host.hidden = true; return; }
+  host.hidden = false;
+  const lang = document.documentElement.lang === "ar" ? "ar" : "en";
+  rows.forEach(function (f) {
+    const text = (f.label && (f.label[lang] || f.label.en)) || "";
+    if (f.x == null) {
+      const banner = document.createElement("div");
+      banner.className = "markbanner";
+      banner.textContent = text;
+      host.appendChild(banner);
+      return;
+    }
+    const dot = document.createElement("div");
+    dot.className = "marker";
+    dot.style.left = (left + f.x * w) + "px";
+    dot.style.top = (top + f.y * h) + "px";
+    const tip = document.createElement("span");
+    tip.textContent = text;
+    dot.appendChild(tip);
+    host.appendChild(dot);
+  });
 };

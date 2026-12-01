@@ -207,34 +207,13 @@ function renderViewSide(side) {
     });
     card.append(title, box);
   }
-  if (study.kind === "knee") {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ab warn";
-    b.id = "btnSim";
-    b.textContent = simOn ? t("simOff") : t("simOn");
-    b.addEventListener("click", function () { simOn = !simOn; renderSide(); });
-    const note = document.createElement("p");
-    note.className = "note bad";
-    note.textContent = lang === "ar"
-      ? "التمزق التوضيحي رسم. ليس موجودًا في عينة الركبة."
-      : "The illustrative tear is a drawing. It is not in the knee specimen.";
-    card.append(b, note);
-  }
   side.appendChild(card);
   const list = document.createElement("div");
   list.className = "card";
   const h3 = document.createElement("h3");
   h3.textContent = t("tabCases");
   list.appendChild(h3);
-  CASES.forEach(function (c) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "listbtn";
-    btn.innerHTML = "<b>" + tx(c.title) + "</b><small>" + tx(c.kicker) + "</small>";
-    btn.addEventListener("click", function () { openCase(c.id); });
-    list.appendChild(btn);
-  });
+  appendCaseList(list, function (id) { openCase(id); }, caseId);
   side.appendChild(list);
 }
 
@@ -355,6 +334,13 @@ function renderCase(side, c, compact) {
   const v = document.createElement("p");
   v.textContent = tx(c.vignette);
   card.append(k, h, v);
+  if (c.warning) {
+    const warn = document.createElement("p");
+    warn.className = "note bad";
+    warn.textContent = tx(c.warning);
+    card.appendChild(warn);
+  }
+  if (c.referral) card.appendChild(referralBox(c));
   if (!compact) {
     const sc = caseScore(c);
     const s = document.createElement("p");
@@ -395,14 +381,7 @@ function renderCase(side, c, compact) {
       openCase(CASES[i].id);
     });
     nav.appendChild(rand);
-    CASES.forEach(function (item) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "listbtn" + (item.id === c.id ? " on" : "");
-      b.textContent = tx(item.title);
-      b.addEventListener("click", function () { openCase(item.id); });
-      nav.appendChild(b);
-    });
+    appendCaseList(nav, function (id) { openCase(id); }, c.id);
     side.appendChild(nav);
   }
 }
@@ -544,64 +523,146 @@ function renderCredits(side) {
   h.textContent = t("tabCredits");
   const who = document.createElement("p");
   who.innerHTML = "<b>" + t("author") + "</b>";
+  const nc = document.createElement("p");
+  nc.className = "note";
+  nc.textContent = t("siteNc");
   const proc = document.createElement("p");
   proc.textContent = tx(PROCESSING);
   const gap = document.createElement("p");
   gap.className = "note";
   gap.textContent = tx(NOT_BUNDLED);
-  card.append(h, who, proc, gap);
-  const table = document.createElement("table");
-  const head = document.createElement("tr");
-  [lang === "ar" ? "المادة" : "Asset", lang === "ar" ? "المصدر" : "Source", lang === "ar" ? "الترخيص" : "Licence"].forEach(function (label) {
-    const th = document.createElement("th");
-    th.textContent = label;
-    head.appendChild(th);
-  });
-  table.appendChild(head);
-  CREDITS.forEach(function (row) {
-    const tr = document.createElement("tr");
-    const a = document.createElement("td");
-    a.textContent = tx(row.what) + " — " + row.who;
-    const b = document.createElement("td");
-    const link = document.createElement("a");
-    link.href = row.url;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-    link.textContent = row.url.replace(/^https?:\/\//, "");
-    const small = document.createElement("div");
-    small.className = "muted";
-    small.textContent = row.source;
-    b.append(link, small);
-    const c = document.createElement("td");
-    c.textContent = row.licence;
-    tr.append(a, b, c);
-    table.appendChild(tr);
-  });
-  card.appendChild(table);
+  card.append(h, who, nc, proc, gap);
   side.appendChild(card);
+  const table = document.createElement("table");
+  card.appendChild(table);
+  fetch("assets/licence-manifest.json").then(function (res) { return res.json(); }).then(function (manifest) {
+    window.__licenceManifest = manifest;
+    const intro = document.createElement("p");
+    intro.className = "muted";
+    intro.textContent = manifest.note && (manifest.note[lang] || manifest.note.en || "");
+    card.insertBefore(intro, table);
+    const head = document.createElement("tr");
+    [lang === "ar" ? "المادة" : "Asset", lang === "ar" ? "المصدر" : "Source", lang === "ar" ? "الترخيص" : "Licence"].forEach(function (label) {
+      const th = document.createElement("th");
+      th.textContent = label;
+      head.appendChild(th);
+    });
+    table.appendChild(head);
+    (manifest.assets || []).forEach(function (row) {
+      const tr = document.createElement("tr");
+      const a = document.createElement("td");
+      a.textContent = tx(row.what) + " — " + row.author;
+      const b = document.createElement("td");
+      const link = document.createElement("a");
+      link.href = row.sourceUrl;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = String(row.sourceUrl || "").replace(/^https?:\/\//, "");
+      const small = document.createElement("div");
+      small.className = "muted";
+      small.textContent = (row.paths || []).join(", ");
+      b.append(link, small);
+      const c = document.createElement("td");
+      c.textContent = row.licence + " ";
+      if (row.nonCommercial) {
+        const badge = document.createElement("span");
+        badge.className = "badge-nc";
+        badge.textContent = t("nonCommercial");
+        c.appendChild(badge);
+      }
+      if (row.shareAlike) {
+        const badge = document.createElement("span");
+        badge.className = "badge-sa";
+        badge.textContent = t("shareAlike");
+        c.appendChild(badge);
+      }
+      if (row.stripForCommercial) {
+        const flag = document.createElement("div");
+        flag.className = "muted";
+        flag.textContent = t("stripFlag");
+        c.appendChild(flag);
+      }
+      tr.append(a, b, c);
+      table.appendChild(tr);
+    });
+  }).catch(function () {
+    const p = document.createElement("p");
+    p.textContent = t("manifestMissing");
+    card.appendChild(p);
+  });
 }
 
 function updateSimLayer() {
   const layer = document.getElementById("simLayer");
-  const study = studyById(studyId);
-  const show = simOn && study && study.kind === "knee" && seqId === "sag" && mode !== "learn" && mode !== "credits" && mode !== "progress";
-  if (!show) { layer.hidden = true; layer.innerHTML = ""; return; }
-  layer.hidden = false;
-  const msg = lang === "ar"
-    ? "محاكاة توضيحية — هذا الخط ليس تمزقًا في العينة"
-    : "ILLUSTRATIVE SIMULATION — this line is not a tear in the specimen";
-  layer.innerHTML =
-    '<div class="simbanner">' + msg + '</div>' +
-    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-    '<line x1="42" y1="38" x2="58" y2="62" stroke="#ff5a50" stroke-width="1.4" stroke-linecap="round"/>' +
-    '<circle cx="40" cy="58" r="2.2" fill="none" stroke="#f4c977" stroke-width="0.8"/>' +
-    "</svg>";
+  if (layer) { layer.hidden = true; layer.innerHTML = ""; }
+}
+
+function referralBox(c) {
+  const d = document.createElement("div");
+  d.className = "referral " + (c.referral.level || "soon");
+  const b = document.createElement("b");
+  b.textContent = t("referral") + " · " + t("ref_" + c.referral.level);
+  const p = document.createElement("p");
+  p.textContent = tx(c.referral);
+  d.append(b, p);
+  return d;
+}
+
+function appendCaseList(host, onPick, currentId) {
+  const regions = (typeof REGIONS !== "undefined" && REGIONS.length) ? REGIONS : [{ id: "all", en: "", ar: "" }];
+  regions.forEach(function (region) {
+    const items = CASES.filter(function (c) { return !region.id || region.id === "all" || c.region === region.id || (!c.region && region.id === "spine"); });
+    if (!items.length) return;
+    if (region.en) {
+      const lab = document.createElement("div");
+      lab.className = "regionlab";
+      lab.textContent = tx(region);
+      host.appendChild(lab);
+    }
+    items.forEach(function (item) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "listbtn" + (item.id === currentId ? " on" : "");
+      b.setAttribute("data-case", item.id);
+      const title = document.createElement("b");
+      title.textContent = tx(item.title);
+      const small = document.createElement("small");
+      small.textContent = tx(item.kicker);
+      b.append(title, small);
+      b.addEventListener("click", function () { onPick(item.id); });
+      host.appendChild(b);
+    });
+  });
 }
 
 function updateCredline() {
   const study = studyById(studyId);
   const seq = seqById(study, seqId);
-  document.getElementById("credline").textContent = tx(study.title) + " · " + tx(seq.name) + " · " + t("author");
+  const line = document.getElementById("credline");
+  line.innerHTML = "";
+  line.appendChild(document.createTextNode(tx(study.title) + " · " + tx(seq.name)));
+  if (study.credit) {
+    if (study.credit.nonCommercial) {
+      const b = document.createElement("span");
+      b.className = "badge-nc";
+      b.textContent = t("nonCommercial");
+      line.appendChild(b);
+    }
+    if (study.credit.shareAlike) {
+      const b = document.createElement("span");
+      b.className = "badge-sa";
+      b.textContent = t("shareAlike");
+      line.appendChild(b);
+    }
+    line.appendChild(document.createTextNode(" · "));
+    const a = document.createElement("a");
+    a.href = study.credit.url;
+    a.target = "_blank";
+    a.rel = "noreferrer";
+    a.textContent = study.credit.who + " · " + study.credit.licence;
+    line.appendChild(a);
+  }
+  line.appendChild(document.createTextNode(" · " + t("author")));
 }
 
 function toolbar() {
@@ -645,21 +706,31 @@ function toolbar() {
     gCmp.appendChild(b);
   });
   const gPlane = group(t("plane"));
-  const seg = document.createElement("div");
-  seg.className = "seg";
-  [["sagittal", "sagittal"], ["axial", "axial"], ["coronal", "coronal"], ["mpr", "mpr"]].forEach(function (pair) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = plane === pair[0] ? "on" : "";
-    b.textContent = t(pair[1] === "mpr" ? "mpr" : pair[1]);
-    b.addEventListener("click", function () { plane = pair[0]; Viewer.setPlane(plane); updateSimLayer(); toolbar(); });
-    seg.appendChild(b);
-  });
-  gPlane.appendChild(seg);
+  if (study.kind === "stack") {
+    const chip = document.createElement("span");
+    chip.className = "chip on";
+    const key = study.plane === "multi" ? "multi" : (study.plane || "sagittal");
+    chip.textContent = t(key);
+    gPlane.appendChild(chip);
+  } else {
+    const seg = document.createElement("div");
+    seg.className = "seg";
+    [["sagittal", "sagittal"], ["axial", "axial"], ["coronal", "coronal"], ["mpr", "mpr"]].forEach(function (pair) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = plane === pair[0] ? "on" : "";
+      b.textContent = t(pair[1] === "mpr" ? "mpr" : pair[1]);
+      b.addEventListener("click", function () { plane = pair[0]; Viewer.setPlane(plane); updateSimLayer(); toolbar(); });
+      seg.appendChild(b);
+    });
+    gPlane.appendChild(seg);
+  }
   const gTool = group(t("tool"));
   const tools = document.createElement("div");
   tools.className = "seg";
-  ["slice", "pan", "window"].forEach(function (name) {
+  const toolNames = study.kind === "stack" ? ["slice", "pan"] : ["slice", "pan", "window"];
+  if (study.kind === "stack" && Viewer.tool === "window") Viewer.tool = "slice";
+  toolNames.forEach(function (name) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = Viewer.tool === name ? "on" : "";
@@ -668,12 +739,13 @@ function toolbar() {
     tools.appendChild(b);
   });
   gTool.appendChild(tools);
-  if (study.kind === "spine" || study.kind === "lesion") {
+  const canLabel = study.kind === "spine" || study.kind === "lesion" || (study.kind === "stack" && study.sequences.some(function (s) { return s.findings && s.findings.length; }));
+  if (canLabel) {
     const gLab = group("");
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip" + (Viewer.overlay ? " on" : "");
-    b.textContent = t("overlay");
+    b.textContent = study.kind === "stack" ? t("findings") : t("overlay");
     b.setAttribute("aria-pressed", Viewer.overlay ? "true" : "false");
     b.addEventListener("click", function () { Viewer.setOverlay(!Viewer.overlay); renderSide(); toolbar(); });
     gLab.appendChild(b);
@@ -697,9 +769,6 @@ function toolbar() {
   out.textContent = (info.index + 1) + "/" + info.count;
   sl.append(input, out);
   gSlice.appendChild(sl);
-  const center0 = (seq.cal[0] + seq.cal[1]) / 2;
-  const width0 = seq.cal[1] - seq.cal[0];
-  const gW = group(t("window"));
   function range(id, label, min, max, value, oninput) {
     const lab = document.createElement("label");
     lab.className = "slider";
@@ -718,10 +787,15 @@ function toolbar() {
     lab.append(span, inp, o);
     return lab;
   }
-  gW.appendChild(range("winLevel", t("level"), seq.cal[0], seq.cal[1], center0, applyWindow));
-  gW.appendChild(range("winWidth", t("width"), 50, Math.max(200, width0 * 1.4), width0, applyWindow));
+  if (study.kind !== "stack" && seq.cal) {
+    const center0 = (seq.cal[0] + seq.cal[1]) / 2;
+    const width0 = seq.cal[1] - seq.cal[0];
+    const gW = group(t("window"));
+    gW.appendChild(range("winLevel", t("level"), seq.cal[0], seq.cal[1], center0, applyWindow));
+    gW.appendChild(range("winWidth", t("width"), 50, Math.max(200, width0 * 1.4), width0, applyWindow));
+  }
   const gZ = group(t("zoom"));
-  const zNow = Viewer.nv && Viewer.nv.scene ? Viewer.nv.scene.volScaleMultiplier : 1;
+  const zNow = study.kind === "stack" ? (Viewer.stackZoom || 1) : (Viewer.nv && Viewer.nv.scene ? Viewer.nv.scene.volScaleMultiplier : 1);
   gZ.appendChild(range("zoom", "", 50, 250, Math.round((zNow || 1) * 100), function () {
     Viewer.setZoom((+document.getElementById("zoom").value) / 100);
   }));
@@ -730,9 +804,16 @@ function toolbar() {
   reset.className = "ab ghost";
   reset.textContent = t("reset");
   reset.addEventListener("click", function () {
-    Viewer.setWindow(seq.cal[0], seq.cal[1]);
-    Viewer.setZoom(1);
-    Viewer.setFrac(0.5);
+    if (study.kind === "stack") {
+      Viewer.stackZoom = 1;
+      Viewer.panX = 0;
+      Viewer.panY = 0;
+      Viewer.setFrac(0.5);
+    } else {
+      Viewer.setWindow(seq.cal[0], seq.cal[1]);
+      Viewer.setZoom(1);
+      Viewer.setFrac(0.5);
+    }
     toolbar();
   });
   bar.appendChild(reset);
@@ -781,7 +862,14 @@ function setMode(next) {
   if (mode === "quiz") {
     if (!quizOrder.length) quizOrder = shuffledQuiz();
     const row = flatQuiz()[quizOrder[quizIndex]];
-    if (row) { studyId = row.study; seqId = row.seq; compareId = ""; plane = studyById(studyId).plane; }
+    if (row) {
+      studyId = row.study;
+      seqId = row.seq;
+      compareId = "";
+      plane = studyById(studyId).plane || "axial";
+      Viewer._stackIndex = null;
+      Viewer.stackZoom = 1;
+    }
   }
   if (mode === "seq" && studyId !== "brain" && studyId !== "stroke") {
     /* keep current images so the cartoon sits beside a real scan */
@@ -796,8 +884,12 @@ function openCase(id) {
   studyId = c.study;
   seqId = c.seq;
   compareId = "";
-  plane = studyById(c.study).plane;
+  plane = studyById(c.study).plane || "axial";
   simOn = false;
+  Viewer._stackIndex = (typeof c.slice === "number") ? c.slice : null;
+  Viewer.stackZoom = 1;
+  Viewer.panX = 0;
+  Viewer.panY = 0;
   mode = "cases";
   document.querySelectorAll(".tab").forEach(function (tab) {
     tab.classList.toggle("on", tab.getAttribute("data-mode") === "cases");

@@ -62,6 +62,7 @@ const STUDIES = [
 const CASES = [
   {
     id: "back-pain",
+    region: "spine",
     study: "spider",
     seq: "t2",
     title: { en: "Sciatica for ten weeks", ar: "عرق النسا منذ عشرة أسابيع" },
@@ -79,6 +80,11 @@ const CASES = [
     report: {
       en: "Sagittal T2-weighted images show marked loss of nuclear T2 signal at L4–L5, in keeping with the published grade of disc narrowing and herniation (Pfirrmann 4). L5–S1 is graded as a bulge with preserved signal (Pfirrmann 2). No cauda equina syndrome is diagnosed from this image set. Clinical correlation is required.",
       ar: "تظهر الصور السهمية بترجيح T2 فقدًا واضحًا لإشارة النواة عند القطنية ٤–٥، بما يوافق الدرجة المنشورة من تضيق القرص والانفتاق (بيرمان ٤). القطنية ٥–العجزية ١ مصنّفة انتفاخًا مع بقاء الإشارة (بيرمان ٢). لا تُشخَّص متلازمة ذيل الفرس من هذه الصور. يلزم الربط السريري."
+    },
+    referral: {
+      level: "soon",
+      en: "No red flags: keep him active and refer to a spine or pain service only if function stays poor. Not an emergency decompression.",
+      ar: "لا علامات خطر: أبقِه نشيطًا، وحوّله للعمود أو عيادة الألم فقط إذا بقيت الوظيفة ضعيفة. ليس تخفيف ضغط طارئًا."
     },
     questions: [
       {
@@ -130,6 +136,7 @@ const CASES = [
   },
   {
     id: "cauda",
+    region: "spine",
     study: "spider",
     seq: "t2",
     title: { en: "Possible cauda equina", ar: "اشتباه متلازمة ذيل الفرس" },
@@ -146,6 +153,11 @@ const CASES = [
     report: {
       en: "Clinic note, not an imaging report: suspected cauda equina syndrome. Transferred to the emergency department for same-day assessment and urgent MRI through the surgical pathway. This teaching image is a different person’s degenerative study and must not be pasted into her record.",
       ar: "ملاحظة عيادة لا تقرير صورة: اشتباه متلازمة ذيل الفرس. حُوّلت للطوارئ للتقييم في اليوم نفسه ورنين عاجل عبر مسار الجراحة. الصورة التعليمية هنا دراسة تنكسية لشخص آخر ولا تُلصق في ملفها."
+    },
+    referral: {
+      level: "emergency",
+      en: "Emergency department now, for same-day imaging and spinal review. Do not book a routine MRI.",
+      ar: "الطوارئ الآن، لتصوير في اليوم نفسه وتقييم جراحة العمود. لا تحجز رنينًا روتينيًا."
     },
     questions: [
       {
@@ -175,6 +187,7 @@ const CASES = [
   },
   {
     id: "stroke",
+    region: "brain",
     study: "stroke",
     seq: "dwi",
     title: { en: "Sudden weakness, and the MRI already done", ar: "ضعف مفاجئ، والرنين أُجري" },
@@ -192,6 +205,11 @@ const CASES = [
     report: {
       en: "DWI shows a large area of high signal in the right cerebral hemisphere with corresponding low signal on the ADC map, consistent with restricted diffusion. The published expert mask covers this region (about 25,000 voxels at 2 mm). Resampled FLAIR is also high there, so this is not described as a DWI–FLAIR mismatch. Skull has been removed for de-identification. Not a clinical report.",
       ar: "يُظهر DWI منطقة واسعة عالية الإشارة في نصف الكرة المخية الأيمن مع إشارة منخفضة مقابلة في خريطة ADC، بما يوافق الانتشار المقيّد. يغطي القناع الخبير المنشور هذه المنطقة (نحو ٢٥ ألف فوكسل عند ٢ مم). فلير المعاد أخذ عيناته مرتفع هناك أيضًا، فلا يُوصف هذا كعدم تطابق DWI–FLAIR. أُزيلت الجمجمة لإزالة الهوية. ليس تقريرًا سريريًا."
+    },
+    referral: {
+      level: "emergency",
+      en: "Ongoing focal symptoms in clinic: emergency services now. Do not wait for an outpatient MRI. Hospital CT is usually first.",
+      ar: "أعراض بؤرية مستمرة في العيادة: الإسعاف الآن. لا تنتظر رنينًا خارجيًا. المقطعية في المستشفى عادة أولًا."
     },
     questions: [
       {
@@ -243,6 +261,7 @@ const CASES = [
   },
   {
     id: "headache",
+    region: "brain",
     study: "brain",
     seq: "t1",
     title: { en: "Headache: who needs imaging", ar: "الصداع: من يحتاج التصوير" },
@@ -259,6 +278,11 @@ const CASES = [
     report: {
       en: "No imaging report is written for these three vignettes. The note records the red flags you asked about, the examination, and the pathway: none, emergency CT, or same-day urgent imaging.",
       ar: "لا يُكتب تقرير صورة لهذه السيناريوهات الثلاثة. تسجّل الملاحظة علامات الخطر التي سألت عنها، والفحص، والمسار: لا تصوير، أو مقطعية طارئة، أو تصوير عاجل في اليوم نفسه."
+    },
+    referral: {
+      level: "urgent",
+      en: "Stable migraine: no referral for imaging. Thunderclap pain: emergency department. New headache with a deficit or a later-life change: same-day urgent imaging.",
+      ar: "الشقيقة المستقرة: لا تحويل للتصوير. الألم الرعدي: الطوارئ. صداع جديد مع عجز أو تغيّر في عمر متأخر: تصوير عاجل في اليوم نفسه."
     },
     questions: [
       {
@@ -298,10 +322,11 @@ const CASES = [
   },
   {
     id: "knee",
+    region: "msk",
     study: "knee",
     seq: "sag",
     title: { en: "Twisted knee, and a specimen MRI", ar: "التواء ركبة، ورنين عينة" },
-    kicker: { en: "Open Knee(s) anatomy. Any tear you switch on is drawn, not imaged.", ar: "تشريح Open Knee(s). أي تمزق تفعّله مرسوم لا مصوَّر." },
+    kicker: { en: "Open Knee(s) anatomy. Real tears are separate published images.", ar: "تشريح Open Knee(s). التمزقات الحقيقية صور منشورة منفصلة." },
     vignette: {
       en: "A 26-year-old twists a knee in a football game. He can walk four steps in clinic. The knee is swollen, the joint line is tender, and the radiographs you would request under the Ottawa knee rule are assumed negative for fracture. He wants an MRI today “to see the cartilage”. The viewer shows a cadaveric right knee (published donor: 71-year-old male), not this player.",
       ar: "شاب عمره ٢٦ سنة التوت ركبته في مباراة. يستطيع المشي أربع خطوات في العيادة. الركبة متورمة وخط المفصل مؤلم، ونفترض أن الأشعة التي تطلبها وفق قاعدة أوتاوا للركبة سلبية للكسر. يريد رنينًا اليوم «ليرى الغضروف». يعرض العارض ركبة يمنى من جثة (المتبرع المنشور: ذكر ٧١ سنة)، لا هذا اللاعب."
@@ -309,11 +334,16 @@ const CASES = [
     look: [
       { en: "On proton-density images the menisci and cortical bone are dark. Fluid is brighter. Scroll the sagittal stack for the intercondylar notch, then use axial and coronal as separate series, not as one fused volume.", ar: "في صور كثافة البروتون الهلالتان والعظم القشري معتمة. السائل ألمع. مرّر المجموعة السهمية للثلمة بين اللقمتين، ثم استخدم المحوري والإكليلي كسلاسل منفصلة لا كحجم مدمج." },
       { en: "Round markers at the edge of the specimen are registration markers from the biomechanics project. They are outside the joint. Do not call them loose bodies.", ar: "العلامات المستديرة على حافة العينة علامات تسجيل من مشروع الميكانيكا الحيوية. هي خارج المفصل. لا تسمّها أجسامًا حرة." },
-      { en: "Turn on the illustrative tear only to practise the words. The line is not in the file. There is no permissive public clinical set of meniscus or ACL tears we can ship.", ar: "فعّل التمزق التوضيحي فقط لتتدرب على الكلمات. الخط ليس في الملف. لا توجد مجموعة سريرية عامة مسموحة لتمزق الهلالة أو الرباط الصليبي يمكننا تضمينها." }
+      { en: "This specimen has no clinical tear. The meniscus case and the ACL case are real published images. Nothing is drawn on top of this knee.", ar: "هذه العينة بلا تمزق سريري. حالة الهلالة وحالة الرباط الصليبي صور منشورة حقيقية. لا شيء مرسوم فوق هذه الركبة." }
     ],
     report: {
-      en: "Do not write “ACL tear” or “bucket-handle tear” about this specimen. An honest line: proton-density MRI of a cadaveric right knee for anatomy; external markers are present; no clinical tear is identified in this teaching file. An illustrative overlay, if switched on, is a drawing.",
-      ar: "لا تكتب «تمزق الرباط الصليبي» أو «تمزق مقبض الدلو» عن هذه العينة. سطر صادق: رنين كثافة بروتون لركبة يمنى من جثة للتشريح؛ توجد علامات خارجية؛ لا يُعرَف تمزق سريري في هذا الملف التعليمي. الطبقة التوضيحية، إن فُعّلت، رسم."
+      en: "Do not write “ACL tear” or “bucket-handle tear” about this specimen. An honest line: proton-density MRI of a cadaveric right knee for anatomy; external markers are present; no clinical tear is identified in this teaching file.",
+      ar: "لا تكتب «تمزق الرباط الصليبي» أو «تمزق مقبض الدلو» عن هذه العينة. سطر صادق: رنين كثافة بروتون لركبة يمنى من جثة للتشريح؛ توجد علامات خارجية؛ لا يُعرَف تمزق سريري في هذا الملف التعليمي."
+    },
+    referral: {
+      level: "none",
+      en: "No MRI today. Radiographs if the Ottawa knee rule says so, then time and rehabilitation. MRI if the knee locks or symptoms persist and surgery is a real option.",
+      ar: "لا رنين اليوم. أشعة إذا قالت قاعدة أوتاوا ذلك، ثم وقت وتأهيل. الرنين إذا انقفلت الركبة أو استمرت الأعراض والجراحة خيار حقيقي."
     },
     questions: [
       {
@@ -340,14 +370,14 @@ const CASES = [
       },
       {
         id: "sim",
-        prompt: { en: "The red line labelled illustrative tear is:", ar: "الخط الأحمر المسمّى تمزقًا توضيحيًا هو:" },
+        prompt: { en: "Where are the real meniscus and ACL images in this app?", ar: "أين صور الهلالة والرباط الصليبي الحقيقية في هذا التطبيق؟" },
         options: [
-          { en: "A real tear in this donor’s knee", ar: "تمزق حقيقي في ركبة هذا المتبرع" },
-          { en: "A drawing added by the simulator, not pixels from the scan", ar: "رسم أضافه المحاكي، وليس بكسلات من الفحص" },
-          { en: "A registration marker", ar: "علامة تسجيل" }
+          { en: "Drawn on this specimen when you press a button", ar: "مرسومة على هذه العينة حين تضغط زرًا" },
+          { en: "In the separate meniscus and ACL cases, which use published clinical images", ar: "في حالتي الهلالة والرباط الصليبي المنفصلتين، وهما صور سريرية منشورة" },
+          { en: "The round markers at the edge of this specimen", ar: "العلامات المستديرة على حافة هذه العينة" }
         ],
         answer: 1,
-        why: { en: "There is no licence-clear clinical dataset of ACL or meniscus tears we are allowed to ship. The overlay is explicitly simulated. The round markers are the project’s registration hardware, also not a tear.", ar: "لا توجد مجموعة سريرية واضحة الترخيص لتمزق الصليبي أو الهلالة يُسمح لنا بتضمينها. الطبقة محاكاة صريحة. العلامات المستديرة عتاد تسجيل المشروع، وليست تمزقًا أيضًا." }
+        why: { en: "This cadaver file is for anatomy. The round objects are registration markers. Published clinical tears are the meniscus and ACL cases, and each one is credited on its own.", ar: "ملف الجثة هذا للتشريح. الأجسام المستديرة علامات تسجيل. التمزقات السريرية المنشورة هي حالتا الهلالة والرباط الصليبي، ولكل منهما إسنادها." }
       }
     ]
   }
@@ -436,120 +466,12 @@ const PHYSICS = {
   }
 };
 
-const CREDITS = [
-  {
-    what: { en: "Teaching interface, vignettes, and sequence cartoon", ar: "واجهة التعليم والسيناريوهات ورسم التسلسل" },
-    source: "Original work in this repository",
-    url: "https://github.com/zeyad-halawani/mri-simulator",
-    who: "Dr. Zeyad Halawani",
-    licence: "Copyright Dr. Zeyad Halawani. Not a third-party dataset."
-  },
-  {
-    what: { en: "NiiVue 0.55.0 viewer", ar: "عارض NiiVue 0.55.0" },
-    source: "assets/vendor/niivue.umd.js",
-    url: "https://github.com/niivue/niivue",
-    who: "NiiVue authors",
-    licence: "BSD-2-Clause"
-  },
-  {
-    what: { en: "nifti-reader-js (bundled in NiiVue)", ar: "nifti-reader-js (ضمن NiiVue)" },
-    source: "npm nifti-reader-js",
-    url: "https://github.com/rii-mango/NIFTI-Reader-JS",
-    who: "Michael Martinez",
-    licence: "MIT"
-  },
-  {
-    what: { en: "gl-matrix (bundled in NiiVue)", ar: "gl-matrix (ضمن NiiVue)" },
-    source: "npm gl-matrix",
-    url: "https://github.com/toji/gl-matrix",
-    who: "Brandon Jones, Colin MacKenzie IV",
-    licence: "MIT"
-  },
-  {
-    what: { en: "fflate (bundled in NiiVue)", ar: "fflate (ضمن NiiVue)" },
-    source: "npm fflate",
-    url: "https://github.com/101arrowz/fflate",
-    who: "Arjun Barrett",
-    licence: "MIT"
-  },
-  {
-    what: { en: "@lukeed/uuid (bundled in NiiVue)", ar: "@lukeed/uuid (ضمن NiiVue)" },
-    source: "npm @lukeed/uuid",
-    url: "https://github.com/lukeed/uuid",
-    who: "Luke Edwards",
-    licence: "MIT"
-  },
-  {
-    what: { en: "@ungap/structured-clone (bundled in NiiVue)", ar: "@ungap/structured-clone (ضمن NiiVue)" },
-    source: "npm @ungap/structured-clone",
-    url: "https://github.com/ungap/structured-clone",
-    who: "Andrea Giammarchi",
-    licence: "ISC"
-  },
-  {
-    what: { en: "array-equal (bundled in NiiVue)", ar: "array-equal (ضمن NiiVue)" },
-    source: "npm array-equal",
-    url: "https://github.com/sindresorhus/array-equal",
-    who: "Sindre Sorhus",
-    licence: "MIT"
-  },
-  {
-    what: { en: "Lexend (headings)", ar: "Lexend (العناوين)" },
-    source: "assets/fonts/lexend-latin.woff2",
-    url: "https://github.com/googlefonts/lexend",
-    who: "The Lexend Project Authors",
-    licence: "SIL Open Font License 1.1"
-  },
-  {
-    what: { en: "DM Sans (body)", ar: "DM Sans (النص)" },
-    source: "assets/fonts/dm-sans-latin.woff2",
-    url: "https://github.com/googlefonts/dm-fonts",
-    who: "The DM Sans Project Authors",
-    licence: "SIL Open Font License 1.1"
-  },
-  {
-    what: { en: "IBM Plex Sans Arabic", ar: "IBM Plex Sans Arabic" },
-    source: "assets/fonts/IBMPlexSansArabic-Regular.woff2",
-    url: "https://github.com/ibm/plex",
-    who: "IBM Corp.",
-    licence: "SIL Open Font License 1.1"
-  },
-  {
-    what: { en: "SPIDER lumbar MRI, study 12, sagittal T1 and T2 and the T2 labels", ar: "رنين SPIDER القطني، الدراسة ١٢، T1 وT2 السهميان وتسميات T2" },
-    source: "assets/volumes/spider-12-t2.nii.gz and matching files",
-    url: "https://doi.org/10.5281/zenodo.10159290",
-    who: "van der Graaf JW, van Hooff ML, Buckens CFM, Rutten M, van Susante JLC, Kroeze RJ, de Kleuver M, van Ginneken B, Lessmann N",
-    licence: "CC BY 4.0. Paper: van der Graaf et al., Scientific Data 2024, https://doi.org/10.1038/s41597-024-03090-w"
-  },
-  {
-    what: { en: "ISLES 2022 sub-strokecase0062 FLAIR, DWI, ADC, and expert mask", ar: "ISLES 2022 الحالة 0062: فلير وDWI وADC والقناع الخبير" },
-    source: "assets/volumes/isles-0062-dwi.nii.gz and matching files",
-    url: "https://doi.org/10.5281/zenodo.7960856",
-    who: "Hernandez Petzsche MR, de la Rosa E, Wiest R, Hanning U, Wiestler B, Kirschke JS, and the ISLES consortium",
-    licence: "CC BY 4.0. Paper: Hernandez Petzsche et al., Scientific Data 2022, https://doi.org/10.1038/s41597-022-01875-5"
-  },
-  {
-    what: { en: "AOMIC-PIOP1 sub-0001 defaced T1-weighted MRI", ar: "AOMIC-PIOP1 المشترك 0001، رنين T1 بعد إزالة الوجه" },
-    source: "assets/volumes/aomic-0001-t1.nii.gz",
-    url: "https://doi.org/10.18112/openneuro.ds002785.v2.0.0",
-    who: "Lukas Snoek, Maite van der Miesen, Andries van der Leij, Tinka Beemsterboer, Annemarie Eigenhuis, Steven Scholte",
-    licence: "CC0 1.0, as stated in dataset_description.json on OpenNeuro. Paper: Snoek et al. on the Amsterdam Open MRI Collection."
-  },
-  {
-    what: { en: "Open Knee(s) specimen oks001, proton-density sagittal, axial, and coronal MRI", ar: "عينة Open Knee(s)‏ oks001، رنين كثافة البروتون السهمي والمحوري والإكليلي" },
-    source: "assets/volumes/openknee-oks001-pd-sag.nii.gz and matching files",
-    url: "https://simtk.org/projects/openknee",
-    who: "Open Knee(s) Development Team, Cleveland Clinic (Ahmet Erdemir and colleagues). MRI licence file: http://archive.simtk.org/oks/MRI/license.txt",
-    licence: "CC BY 4.0. NIH/NIGMS R01GM104139."
-  }
-];
-
 const NOT_BUNDLED = {
-  en: "Not included: a BraTS 2021 glioma case from the TCIA CC BY 4.0 analysis result (DOI 10.7937/jc8x-9874). That release is one 142 GB Aspera package, and a single skull-stripped subject could not be retrieved over HTTP. No Synapse, Kaggle, or other CC BY-NC copy was used. Sequence contrast is taught here with the OpenNeuro T1, the lumbar T1/T2 pair, and the ISLES FLAIR/DWI/ADC trio.",
-  ar: "غير مضمّن: حالة ورم من BraTS 2021 في نتيجة تحليل TCIA بترخيص CC BY 4.0 (DOI 10.7937/jc8x-9874). النشر حزمة Aspera واحدة بحجم ١٤٢ غيغابايت، وتعذّر جلب حالة واحدة بلا جمجمة عبر HTTP. لم تُستخدم نسخة Synapse أو Kaggle أو أي نسخة CC BY-NC. يُدرَّس تباين التسلسل هنا بصورة T1 من OpenNeuro، وزوج T1/T2 القطني، وثلاثي فلير/DWI/ADC من ISLES."
+  en: "Not included, on purpose: fastMRI, OASIS, MRNet, OAI, SKM-TEA, and anything that needs a data-use agreement. A BraTS subject is still not in the pack. The TCIA CC BY 4.0 analysis set is one 142 GB package, and the CC BY-NC copies on Synapse and Kaggle need a login, so no single skull-stripped subject could be fetched. A Commons glioblastoma cine was also left out because the frames showed a date of birth and an id. Vertebral metastasis, an osteoporotic compression fracture, and a bone bruise were not shipped: no redistributable MRI of those three was found that was both clearly captioned and free of a data-use agreement. The glioblastoma case uses two public-domain AFIP teaching images instead of BraTS.",
+  ar: "غير مضمّن عمدًا: fastMRI وOASIS وMRNet وOAI وSKM-TEA وأي ملف يحتاج اتفاق استخدام بيانات. ما زال لا يوجد مشترك من BraTS في الحزمة. مجموعة تحليل TCIA بترخيص CC BY 4.0 حزمة واحدة بحجم ١٤٢ غيغابايت، ونسخ CC BY-NC على Synapse وKaggle تحتاج تسجيل دخول، فتعذّر جلب حالة واحدة بلا جمجمة. استُبعد أيضًا فيلم ورم أرومي دبقي من كومنز لأن الإطارات تُظهر تاريخ ميلاد ومعرّفًا. لم تُضمَّن نقيلة فقرية ولا كسر انضغاطي هش ولا كدمة عظم: لم يُعثر على رنين لهذه الثلاث يُسمح بإعادة نشره مع تعليق واضح وبلا اتفاق استخدام. حالة الورم الأرومي الدبقي تستخدم صورتي تعليم من AFIP في الملك العام بدل BraTS."
 };
 
 const PROCESSING = {
-  en: "Changes made to the files in this app, which CC BY requires us to indicate: lumbar series were cropped to the labelled anatomy and downsampled in plane; float volumes (stroke, brain, knee) were scaled to 16-bit using the 0.5th–99.5th percentile of nonzero voxels; ISLES FLAIR was resampled onto the DWI grid with linear interpolation; knee in-plane pixels were averaged down to about 1.4 mm. Masks used nearest-neighbour resampling. No voxels were painted to invent a herniation, an infarct, or a tear. The knee tear overlay is a vector drawing in the page, not a change to the NIfTI.",
-  ar: "التعديلات على الملفات في هذا التطبيق، والتي يوجب CC BY بيانها: قُصّت سلاسل العمود على التشريح الموسوم وخُفّضت داخل المستوى؛ قُيست الأحجام العشرية (السكتة والدماغ والركبة) إلى ١٦ بت باستخدام المئين ٠٫٥ إلى ٩٩٫٥ للبكسلات غير الصفرية؛ أُعيد أخذ عينات فلير من ISLES على شبكة DWI باستيفاء خطي؛ خُفّضت بكسلات الركبة داخل المستوى إلى نحو ١٫٤ مم. استُخدم أقرب جار للأقنعة. لم تُلوَّن فوكسلات لاختراع انفتاق أو احتشاء أو تمزق. طبقة تمزق الركبة رسم متجه في الصفحة، لا تعديل على ملف NIfTI."
+  en: "Changes made to the files in this app, which the licences require us to indicate: lumbar NIfTI series were cropped to the labelled anatomy and downsampled in plane; float volumes (stroke, brain, knee specimen) were scaled to 16-bit using the 0.5th–99.5th percentile of nonzero voxels; ISLES FLAIR was resampled onto the DWI grid with linear interpolation; knee in-plane pixels were averaged down to about 1.4 mm. Masks used nearest-neighbour resampling. New key images and the lumbar T2 stack were downscaled so the long side is at most 960 pixels and recompressed as JPEG. The pituitary teaching image had its header cropped off because that header contained a date of birth and an accession-style number. No pixels were painted to invent a herniation, an infarct, a tear, or a tumour. Arrows or circles that remain were already in the source file.",
+  ar: "التعديلات على الملفات في هذا التطبيق، والتي توجب التراخيص بيانها: قُصّت سلاسل العمود بصيغة NIfTI على التشريح الموسوم وخُفّضت داخل المستوى؛ قُيست الأحجام العشرية (السكتة والدماغ وعينة الركبة) إلى ١٦ بت باستخدام المئين ٠٫٥ إلى ٩٩٫٥ للبكسلات غير الصفرية؛ أُعيد أخذ عينات فلير من ISLES على شبكة DWI باستيفاء خطي؛ خُفّضت بكسلات الركبة داخل المستوى إلى نحو ١٫٤ مم. استُخدم أقرب جار للأقنعة. خُفّضت الصور المفتاحية الجديدة وسلسلة T2 القطنية بحيث لا يتجاوز الضلع الطويل ٩٦٠ بكسلًا وأُعيد ضغطها JPEG. قُصّ رأس صورة النخامية التعليمية لأن ذلك الرأس كان يحتوي تاريخ ميلاد ورقمًا شبيهًا برقم دخول. لم تُلوَّن بكسلات لاختراع انفتاق أو احتشاء أو تمزق أو ورم. الأسهم أو الدوائر الباقية كانت في الملف الأصلي."
 };
