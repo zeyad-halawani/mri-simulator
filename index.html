@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MRI Simulator · Educational</title>
+<meta name="description" content="Offline educational MRI simulator for family medicine and primary care. Real openly licensed volumes, sequence teaching, and case quizzes. Not for diagnosis.">
+<meta name="theme-color" content="#001834">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div>
+      <b data-i="brand">MRI Simulator</b>
+      <small data-i="brandSub">Primary care teaching · v1 · educational</small>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab on" data-mode="view" data-i="tabView">Workstation</button>
+    <button class="tab" data-mode="seq" data-i="tabSeq">Sequences</button>
+    <button class="tab" data-mode="learn" data-i="tabLearn">Learn</button>
+    <button class="tab" data-mode="cases" data-i="tabCases">Cases</button>
+    <button class="tab" data-mode="quiz" data-i="tabQuiz">Quiz</button>
+    <button class="tab" data-mode="progress" data-i="tabProgress">Progress</button>
+    <button class="tab" data-mode="credits" data-i="tabCredits">Credits</button>
+  </nav>
+  <div class="tools">
+    <button class="tbtn" id="btnLang" type="button">ع</button>
+    <button class="tbtn" id="btnProj" type="button" data-i="proj">Projector</button>
+    <button class="tbtn" id="btnFull" type="button" data-i="full">Full</button>
+    <button class="tbtn" id="btnHelp" type="button" title="Help">?</button>
+  </div>
+</header>
+
+<main class="app" id="app">
+  <section class="pane view-pane" id="viewPane">
+    <div class="stage" id="stage">
+      <div class="viewgrid" id="viewgrid">
+        <div class="cell">
+          <canvas id="cv" aria-label="MRI slice viewer"></canvas>
+          <div class="simlayer" id="simLayer" hidden></div>
+        </div>
+        <div class="cell" id="cellB" hidden>
+          <canvas id="cvB" aria-label="Comparison MRI viewer"></canvas>
+        </div>
+      </div>
+      <div class="badge-edu" data-i="eduBadge">Educational · not for diagnosis</div>
+      <div class="osd" id="osd"></div>
+    </div>
+    <div class="toolbar" id="toolbar" dir="ltr"></div>
+    <p class="credline" id="credline"></p>
+  </section>
+  <aside class="pane side-pane" id="sidePane"></aside>
+</main>
+
+<footer class="disc">
+  <b data-i="discB">Educational simulation — not for clinical diagnosis or treatment.</b>
+  <span data-i="disc">Images are openly licensed and have been cropped or downsampled for teaching. Vignettes are fictional. Nothing you type leaves this device.</span>
+  <span data-i="author"> Created by Dr. Zeyad Halawani.</span>
+</footer>
+
+<div class="modal" id="splash">
+  <div class="mbox">
+    <span class="badge" data-i="eduOnly">Educational · not for clinical use</span>
+    <h1 data-i="splashH">Read MRI the way clinic actually uses it</h1>
+    <p data-i="splashLead">Scroll real, openly licensed volumes. Compare sequences. Decide when a family physician should order MRI, what to write, and when to send the patient now.</p>
+    <ul>
+      <li data-i="splash1">Wheel, drag, or the slider moves through slices. Window, zoom, and pan are on the toolbar.</li>
+      <li data-i="splash2">Labels are real segmentations where we have them. Knee “tears” are marked illustrative simulations.</li>
+      <li data-i="splash3">English and Arabic. After the first load the app works offline.</li>
+    </ul>
+    <div class="mrow">
+      <button class="ab big" id="splashGo" type="button" data-i="start">Start reading</button>
+      <button class="ab ghost" id="splashLang" type="button">العربية</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="help" hidden>
+  <div class="mbox">
+    <h2 data-i="keys">Keyboard</h2>
+    <div class="keys" id="keysList"></div>
+    <div class="mrow"><button class="ab" type="button" data-close data-i="close">Close</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/vendor/niivue.umd.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/viewer.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
