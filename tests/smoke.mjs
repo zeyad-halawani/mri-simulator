@@ -67,7 +67,20 @@ if (!brand.includes("الرنين")) throw new Error("Arabic brand missing: " + 
 await shot("desktop-ar", 1440, 900);
 
 await page.click('[data-mode="cases"]');
-await new Promise((r) => setTimeout(r, 800));
+await page.waitForSelector('[data-case="lumbar-scroll"]');
+await page.click('[data-case="lumbar-scroll"]');
+await page.waitForFunction(() => {
+  const img = document.querySelector("#stackImg");
+  const out = document.querySelector("#sliceReadout");
+  return img && !img.hidden && img.naturalWidth > 0 && out && /\/12/.test(out.textContent || "");
+}, { timeout: 20000 });
+const stackBefore = await page.$eval("#sliceReadout", (n) => n.textContent);
+await page.mouse.move(520, 420);
+await page.mouse.wheel({ deltaY: 400 });
+await new Promise((r) => setTimeout(r, 250));
+const stackAfter = await page.$eval("#sliceReadout", (n) => n.textContent);
+if (stackBefore === stackAfter) throw new Error("stack slice did not change: " + stackBefore);
+console.log("stack", stackBefore, "->", stackAfter);
 await shot("desktop-ar-case", 1440, 900);
 
 await page.click("#btnLang");
@@ -81,6 +94,12 @@ await shot("mobile-ar", 390, 844);
 
 await page.click("#btnLang");
 await page.setViewport({ width: 1440, height: 900 });
+await page.click('[data-mode="credits"]');
+await page.waitForFunction(() => document.querySelectorAll(".credits tr").length > 4, { timeout: 15000 });
+const nc = await page.$eval("footer.disc", (n) => n.textContent);
+if (!/non-commercial/i.test(nc) && !/غير تجاري/.test(nc)) throw new Error("non-commercial note missing: " + nc);
+await shot("desktop-credits", 1440, 900);
+await page.click('[data-mode="view"]');
 await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, { timeout: 20000 });
 const swReady = await page.evaluate(async () => {
   const reg = await navigator.serviceWorker.ready;

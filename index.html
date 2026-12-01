@@ -18,8 +18,9 @@
     <span class="logo" aria-hidden="true"></span>
     <div>
       <b data-i="brand">MRI Simulator</b>
-      <small data-i="brandSub">Primary care teaching · v1 · educational</small>
+      <small data-i="brandSub">Primary care teaching · v2 · non-commercial</small>
     </div>
+    <span class="pill" data-i="siteNcShort">Non-commercial</span>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab on" data-mode="view" data-i="tabView">Workstation</button>
@@ -44,10 +45,14 @@
       <div class="viewgrid" id="viewgrid">
         <div class="cell">
           <canvas id="cv" aria-label="MRI slice viewer"></canvas>
+          <img id="stackImg" class="stackpic" alt="" hidden>
+          <div id="markers" class="markers" hidden></div>
           <div class="simlayer" id="simLayer" hidden></div>
         </div>
         <div class="cell" id="cellB" hidden>
           <canvas id="cvB" aria-label="Comparison MRI viewer"></canvas>
+          <img id="stackImgB" class="stackpic" alt="" hidden>
+          <div id="markersB" class="markers" hidden></div>
         </div>
       </div>
       <div class="badge-edu" data-i="eduBadge">Educational · not for diagnosis</div>
@@ -61,7 +66,8 @@
 
 <footer class="disc">
   <b data-i="discB">Educational simulation — not for clinical diagnosis or treatment.</b>
-  <span data-i="disc">Images are openly licensed and have been cropped or downsampled for teaching. Vignettes are fictional. Nothing you type leaves this device.</span>
+  <span data-i="disc">Images are licensed for teaching and have been cropped or downsampled. Vignettes are fictional. Nothing you type leaves this device.</span>
+  <span data-i="discNc"> Non-commercial educational use.</span>
   <span data-i="author"> Created by Dr. Zeyad Halawani.</span>
 </footer>
 
@@ -94,6 +100,7 @@
 <script src="assets/vendor/niivue.umd.js"></script>
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/content.js"></script>
+<script src="assets/js/library.js"></script>
 <script src="assets/js/viewer.js"></script>
 <script src="assets/js/app.js"></script>
 </body>

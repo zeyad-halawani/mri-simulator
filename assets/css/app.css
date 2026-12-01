@@ -112,6 +112,61 @@ h1, h2, h3, .tab, .tbtn, .ab, .chip, .seg button { font-family: var(--h); }
   background: rgba(80, 16, 16, 0.92); color: #fff; border: 1px solid var(--coral);
   border-radius: 8px; padding: 0.35rem 0.6rem; font: 600 0.82rem/1.35 var(--h);
 }
+.stackpic {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.markers { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.marker {
+  position: absolute;
+  width: 16px; height: 16px;
+  margin-left: -8px; margin-top: -8px;
+  border: 2px solid #ffb4a8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.7);
+  background: rgba(255, 90, 80, 0.25);
+}
+.marker span {
+  position: absolute;
+  left: 20px; top: -8px;
+  width: max-content;
+  max-width: 16rem;
+  background: rgba(40, 10, 10, 0.92);
+  color: #fff;
+  border: 1px solid #ff8e7e;
+  border-radius: 8px;
+  padding: 0.2rem 0.5rem;
+  font: 600 0.78rem/1.3 var(--h);
+  white-space: normal;
+}
+html[dir="rtl"] .marker span { left: auto; right: 20px; }
+.markbanner {
+  position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.55rem;
+  background: rgba(0, 24, 52, 0.92); color: var(--ink);
+  border: 1px solid var(--teal); border-radius: 8px;
+  padding: 0.35rem 0.55rem; font: 600 0.82rem/1.35 var(--h);
+}
+.pill {
+  background: var(--amber); color: var(--navy); border-radius: 999px;
+  padding: 0.12rem 0.5rem; font: 700 0.72rem var(--h); white-space: nowrap;
+}
+.badge-sa, .badge-nc {
+  display: inline-block; border-radius: 999px; padding: 0.05rem 0.45rem;
+  font: 700 0.72rem var(--h); margin-inline-start: 0.35rem; vertical-align: middle;
+}
+.badge-sa { background: #3a2a08; color: var(--amber); border: 1px solid var(--amber); }
+.badge-nc { background: #4a1820; color: #ffb4a8; border: 1px solid #ff8e7e; }
+.regionlab { color: var(--teal); font: 700 0.78rem var(--h); margin: 0.7rem 0 0.15rem; }
+.referral { border-radius: 10px; padding: 0.55rem 0.7rem; margin: 0.55rem 0; }
+.referral p { margin: 0.25rem 0 0; }
+.referral.emergency { background: rgba(255, 90, 80, 0.14); border: 1px solid #ff8e7e; }
+.referral.urgent { background: rgba(244, 201, 119, 0.12); border: 1px solid var(--amber); }
+.referral.soon, .referral.routine { background: rgba(140, 220, 200, 0.1); border: 1px solid var(--teal); }
+.referral.none { border: 1px solid var(--line); }
 .osd {
   position: absolute; left: 0.7rem; bottom: 0.55rem; z-index: 3; pointer-events: none;
   font: 600 0.82rem/1.3 var(--h); color: #d9efe8; text-shadow: 0 1px 2px #000;
