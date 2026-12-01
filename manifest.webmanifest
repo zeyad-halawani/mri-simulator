@@ -1,0 +1,16 @@
+{
+  "name": "MRI Simulator — primary care teaching",
+  "short_name": "MRI Sim",
+  "description": "Offline educational MRI simulator for family medicine. Not for diagnosis.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#001834",
+  "theme_color": "#001834",
+  "lang": "en",
+  "dir": "auto",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
